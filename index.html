@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AstraMind — Decision Simulator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #080b16;
+      color: #f4f6ff;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 25px 7%;
+      border-bottom: 1px solid #20263d;
+      background: #0d1120;
+    }
+
+    header h1 {
+      font-size: 30px;
+      margin-bottom: 7px;
+    }
+
+    header p {
+      color: #929bb7;
+    }
+
+    .container {
+      width: 86%;
+      max-width: 1100px;
+      margin: 35px auto;
+    }
+
+    .hero {
+      margin-bottom: 30px;
+    }
+
+    .hero h2 {
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: #a5aec7;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: #0e1324;
+      border: 1px solid #242b45;
+      border-radius: 15px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      color: #7f89a8;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat strong {
+      font-size: 24px;
+    }
+
+    .card {
+      background: #0d1220;
+      border: 1px solid #222942;
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 22px;
+    }
+
+    .scenario-label {
+      color: #8f9bc0;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .scenario-title {
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+
+    .scenario-text {
+      color: #aab3ca;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice {
+      width: 100%;
+      padding: 17px;
+      border-radius: 13px;
+      border: 1px solid #303954;
+      background: #11172a;
+      color: #edf0fa;
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    .choice:hover {
+      border-color: #7281b4;
+      transform: translateY(-1px);
+    }
+
+    .choice:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 13px;
+      background: #10172a;
+      border: 1px solid #2b3658;
+      line-height: 1.7;
+    }
+
+    .result strong {
+      font-size: 19px;
+    }
+
+    .next {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #6877d8;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary:hover {
+      opacity: 0.9;
+    }
+
+    .profile {
+      display: none;
+    }
+
+    .profile-score {
+      font-size: 52px;
+      font-weight: bold;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .profile-text {
+      color: #aab3ca;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .bar {
+      margin-top: 18px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      color: #9ca6c1;
+      font-size: 14px;
+      margin-bottom: 7px;
+    }
+
+    .bar-track {
+      height: 9px;
+      background: #20263a;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: #7381d7;
+      transition: width 0.8s;
+    }
+
+    footer {
+      text-align: center;
+      padding: 35px;
+      color: #68728e;
+      border-top: 1px solid #1e2438;
+      margin-top: 35px;
+    }
+
+    @media (max-width: 800px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero h2 {
+        font-size: 30px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🧠 AstraMind</h1>
+  <p>Adaptive Human Decision-Making Simulator</p>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <h2>Can you make the right decision?</h2>
+
+    <p>
+      AstraMind presents changing scenarios and evaluates
+      decision outcomes, response time, consistency and risk.
+      The difficulty adapts according to your performance.
+    </p>
+  </section>
+
+  <section class="stats">
+
+    <div class="stat">
+      <span>ROUND</span>
+      <strong id="round">1 / 5</strong>
+    </div>
+
+    <div class="stat">
+      <span>SCORE</span>
+      <strong id="score">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>DIFFICULTY</span>
+      <strong id="difficulty">Normal</strong>
+    </div>
+
+    <div class="stat">
+      <span>TIME</span>
+      <strong id="timer">0s</strong>
+    </div>
+
+  </section>
+
+  <section class="card" id="game">
+
+    <div class="scenario-label">
+      Current Scenario
+    </div>
+
+    <h3 class="scenario-title" id="scenarioTitle">
+      Loading scenario...
+    </h3>
+
+    <p class="scenario-text" id="scenarioText"></p>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="result" id="result"></div>
+
+    <div class="next" id="nextBox">
+      <button class="primary" id="nextBtn">
+        Continue
+      </button>
+    </div>
+
+  </section>
+
+  <section class="card profile" id="profile">
+
+    <h2>Decision Profile</h2>
+
+    <div class="profile-score" id="finalScore">
+      0
+    </div>
+
+    <p class="profile-text" id="profileText"></p>
+
+    <div class="bar">
+      <div class="bar-label">
+        <span>Decision Quality</span>
+        <span id="qualityValue">0%</span>
+      </div>
+
+      <div class="bar-track">
+        <div class="bar-fill" id="qualityBar"></div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-label">
+        <span>Risk Management</span>
+        <span id="riskValue">0%</span>
+      </div>
+
+      <div class="bar-track">
+        <div class="bar-fill" id="riskBar"></div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-label">
+        <span>Consistency</span>
+        <span id="consistencyValue">0%</span>
+      </div>
+
+      <div class="bar-track">
+        <div class="bar-fill" id="consistencyBar"></div>
+      </div>
+    </div>
+
+    <button class="primary" onclick="location.reload()" style="margin-top:25px;">
+      Run New Simulation
+    </button>
+
+  </section>
+
+</main>
+
+<footer>
+  AstraMind — Interactive Decision Simulation Prototype
+</footer>
+
+<script>
+
+  const scenarios = [
+
+    {
+      title: "Emergency Resource Allocation",
+      text:
+        "A city has limited emergency resources after a major storm. Several areas need immediate assistance. What should you prioritize?",
+      choices: [
+        {
+          text: "Send most resources to the area with the highest population.",
+          score: 25
+        },
+        {
+          text: "Distribute resources equally between all areas.",
+          score: 15
+        },
+        {
+          text: "Prioritize the area where the situation is most critical.",
+          score: 30
+        }
+      ]
+    },
+
+    {
+      title: "Cybersecurity Alert",
+      text:
+        "A company detects suspicious activity in its network, but the source is unclear. What should happen first?",
+      choices: [
+        {
+          text: "Immediately shut down every system.",
+          score: 15
+        },
+        {
+          text: "Investigate the activity while isolating affected systems.",
+          score: 30
+        },
+        {
+          text: "Ignore it until more evidence appears.",
+          score: 5
+        }
+      ]
+    },
+
+    {
+      title: "Environmental Planning",
+      text:
+        "A city must choose between expanding a road or investing in public transportation. The budget cannot fully support both.",
+      choices: [
+        {
+          text: "Expand the road because cars are currently more common.",
+          score: 15
+        },
+        {
+          text: "Invest entirely in public transportation.",
+          score: 25
+        },
+        {
+          text: "Analyze traffic data and create a balanced investment plan.",
+          score: 30
+        }
+      ]
+    },
+
+    {
+      title: "Limited Medical Capacity",
+      text:
+        "A hospital has limited capacity during an unexpected emergency. Several patients require different levels of care.",
+      choices: [
+        {
+          text: "Treat patients strictly in arrival order.",
+          score: 18
+        },
+        {
+          text: "Prioritize cases according to medical urgency.",
+          score: 30
+        },
+        {
+          text: "Give priority to the youngest patients.",
+          score: 8
+        }
+      ]
+    },
+
+    {
+      title: "Business Risk",
+      text:
+        "Your team has an opportunity to launch a product early, but testing is incomplete. What is the best approach?",
+      choices: [
+        {
+          text: "Launch immediately to beat competitors.",
+          score: 15
+        },
+        {
+          text: "Cancel the project completely.",
+          score: 8
+        },
+        {
+          text: "Run targeted testing on the highest-risk areas before launch.",
+          score: 30
+        }
+      ]
+    }
+
+  ];
+
+
+  let currentRound = 0;
+  let totalScore = 0;
+  let startTime = Date.now();
+  let responseTimes = [];
+  let selected = false;
+
+
+  const roundEl = document.getElementById("round");
+  const scoreEl = document.getElementById("score");
+  const difficultyEl = document.getElementById("difficulty");
+  const timerEl = document.getElementById("timer");
+
+  const titleEl = document.getElementById("scenarioTitle");
+  const textEl = document.getElementById("scenarioText");
+  const choicesEl = document.getElementById("choices");
+
+  const resultEl = document.getElementById("result");
+  const nextBox = document.getElementById("nextBox");
+  const nextBtn = document.getElementById("nextBtn");
+
+  const game = document.getElementById("game");
+  const profile = document.getElementById("profile");
+
+
+  function loadScenario() {
+
+    selected = false;
+
+    const scenario =
+      scenarios[currentRound];
+
+    roundEl.textContent =
+      `${currentRound + 1} / ${scenarios.length}`;
+
+    titleEl.textContent =
+      scenario.title;
+
+    textEl.textContent =
+      scenario.text;
+
+    choicesEl.innerHTML = "";
+
+    resultEl.style.display = "none";
+    nextBox.style.display = "none";
+
+    scenario.choices.forEach((choice, index) => {
+
+      const button =
+        document.createElement("button");
+
+      button.className = "choice";
+
+      button.textContent =
+        `${index + 1}. ${choice.text}`;
+
+      button.onclick = () =>
+        selectChoice(choice, button);
+
+      choicesEl.appendChild(button);
+
+    });
+
+    startTime = Date.now();
+  }
+
+
+  function selectChoice(choice, selectedButton) {
+
+    if (selected) return;
+
+    selected = true;
+
+    const responseTime =
+      (Date.now() - startTime) / 1000;
+
+    responseTimes.push(responseTime);
+
+    totalScore += choice.score;
+
+    scoreEl.textContent =
+      totalScore;
+
+    document
+      .querySelectorAll(".choice")
+      .forEach(button => {
+        button.disabled = true;
+      });
+
+    selectedButton.style.borderColor =
+      "#7381d7";
+
+    let message;
+
+    if (choice.score >= 28) {
+      message =
+        "Strong decision. You balanced impact, risk and available information.";
+    } else if (choice.score >= 20) {
+      message =
+        "Reasonable decision, but there was room for a more effective strategy.";
+    } else {
+      message =
+        "High-risk decision. A broader analysis of the situation could improve the outcome.";
+    }
+
+    resultEl.innerHTML = `
+      <strong>Decision Evaluation</strong><br><br>
+      ${message}<br><br>
+      Decision score: <strong>${choice.score}/30</strong><br>
+      Response time: <strong>${responseTime.toFixed(1)} seconds</strong>
+    `;
+
+    resultEl.style.display = "block";
+
+    updateDifficulty();
+
+    nextBox.style.display = "block";
+
+    if (currentRound === scenarios.length - 1) {
+      nextBtn.textContent =
+        "Generate Decision Profile";
+    } else {
+      nextBtn.textContent =
+        "Continue";
+    }
+  }
+
+
+  function updateDifficulty() {
+
+    if (totalScore >= 120) {
+      difficultyEl.textContent =
+        "Expert";
+    } else if (totalScore >= 80) {
+      difficultyEl.textContent =
+        "Advanced";
+    } else if (totalScore >= 45) {
+      difficultyEl.textContent =
+        "Normal";
+    } else {
+      difficultyEl.textContent =
+        "Beginner";
+    }
+  }
+
+
+  nextBtn.addEventListener("click", function() {
+
+    currentRound++;
+
+    if (currentRound >= scenarios.length) {
+      showProfile();
+      return;
+    }
+
+    loadScenario();
+
+  });
+
+
+  function showProfile() {
+
+    game.style.display = "none";
+    profile.style.display = "block";
+
+    const maxScore =
+      scenarios.length * 30;
+
+    const quality =
+      Math.round(
+        (totalScore / maxScore) * 100
+      );
+
+    const averageTime =
+      responseTimes.reduce(
+        (a, b) => a + b,
+        0
+      ) / responseTimes.length;
+
+    const speedScore =
+      Math.max(
+        0,
+        Math.min(
+          100,
+          Math.round(100 - averageTime * 5)
+        )
+      );
+
+    const consistency =
+      Math.round(
+        (quality * 0.7) +
+        (speedScore * 0.3)
+      );
+
+    const finalScore =
+      Math.round(
+        (quality * 0.6) +
+        (consistency * 0.4)
+      );
+
+    document.getElementById("finalScore")
+      .textContent =
+      `${finalScore}/100`;
+
+    document.getElementById("qualityValue")
+      .textContent =
+      `${quality}%`;
+
+    document.getElementById("riskValue")
+      .textContent =
+      `${speedScore}%`;
+
+    document.getElementById("consistencyValue")
+      .textContent =
+      `${consistency}%`;
+
+    document.getElementById("qualityBar")
+      .style.width =
+      `${quality}%`;
+
+    document.getElementById("riskBar")
+      .style.width =
+      `${speedScore}%`;
+
+    document.getElementById("consistencyBar")
+      .style.width =
+      `${consistency}%`;
+
+
+    let profileText;
+
+    if (finalScore >= 80) {
+
+      profileText =
+        "Your results suggest a strong analytical decision-making pattern. You tend to evaluate trade-offs effectively and maintain good consistency under time pressure.";
+
+    } else if (finalScore >= 60) {
+
+      profileText =
+        "Your results suggest a balanced decision-making pattern. You generally identify reasonable solutions but may benefit from deeper risk analysis.";
+
+    } else {
+
+      profileText =
+        "Your results suggest that additional information and structured analysis could improve decision quality, especially under uncertainty.";
+
+    }
+
+    document.getElementById("profileText")
+      .textContent =
+      profileText;
+
+  }
+
+
+  setInterval(() => {
+
+    if (!selected && currentRound < scenarios.length) {
+
+      const seconds =
+        (Date.now() - startTime) / 1000;
+
+      timerEl.textContent =
+        `${seconds.toFixed(1)}s`;
+
+    }
+
+  }, 100);
+
+
+  loadScenario();
+
+</script>
+
+</body>
+</html>
